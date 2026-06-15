@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📊 Saham Scalping Harian — IDX</title>
+<style>
+  :root {
+    --bg: #0a150a;
+    --card: #111f11;
+    --border: #1e3a1e;
+    --text: #cce8cc;
+    --muted: #6a9a6a;
+    --green: #6ecf6a;
+    --green-bg: #0a200a;
+    --yellow: #e8c84b;
+    --yellow-bg: #252204;
+    --red: #e87070;
+    --red-bg: #2e0a0a;
+    --blue: #90d090;
+    --accent: #4caf50;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0a150a 0%, #111f11 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .header-left h1 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .header-left .subtitle {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 2px;
+  }
+
+  .header-right {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .stat-chip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    text-align: center;
+    min-width: 100px;
+  }
+
+  .stat-chip .label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-chip .value { font-size: 16px; font-weight: 700; color: #fff; }
+  .stat-chip .value.up { color: var(--green); }
+  .stat-chip .value.down { color: var(--red); }
+  .stat-chip .value.neutral { color: var(--yellow); }
+
+  /* MAIN */
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+  /* ALERT BANNER */
+  .alert {
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .alert.info { background: #0e2a0e; border: 1px solid #2a5a2a; color: #90d090; }
+  .alert.warn { background: var(--yellow-bg); border: 1px solid #5a5000; color: #e8c84b; }
+
+  /* CARDS ROW */
+  .cards-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .card h3 {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+  }
+
+  .card .big { font-size: 22px; font-weight: 700; }
+  .card .desc { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* SECTION */
+  .section { margin-bottom: 28px; }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    margin-left: 8px;
+  }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead th {
+    background: #162816;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 10px 14px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: #162816; }
+
+  tbody td { padding: 12px 14px; vertical-align: middle; }
+
+  .ticker {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--blue);
+    font-family: 'Courier New', monospace;
+  }
+
+  .price { font-weight: 600; font-size: 15px; }
+
+  .rsi-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .rsi-os { background: var(--green-bg); color: var(--green); }
+  .rsi-ok { background: #0e2a0e; color: var(--blue); }
+  .rsi-ob { background: var(--red-bg); color: var(--red); }
+
+  .vol-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .vol-high { background: var(--green-bg); color: var(--green); }
+  .vol-med  { background: var(--yellow-bg); color: var(--yellow); }
+  .vol-low  { background: #0e200e; color: var(--muted); }
+
+  .signal {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .signal.buy  { background: var(--green-bg); color: var(--green); border: 1px solid #1a6030; }
+  .signal.watch{ background: var(--yellow-bg); color: var(--yellow); border: 1px solid #5a3e00; }
+  .signal.avoid{ background: var(--red-bg); color: var(--red); border: 1px solid #5a1a1a; }
+
+  .note { font-size: 12px; color: var(--muted); max-width: 200px; }
+
+  /* MARKET + STRATEGY GRID */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+
+  .info-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .info-card h4 {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    margin-bottom: 12px;
+  }
+
+  .info-card ul { padding-left: 0; list-style: none; }
+  .info-card ul li {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .info-card ul li:last-child { border-bottom: none; }
+  .info-card ul li .dot { color: var(--blue); margin-top: 2px; flex-shrink: 0; }
+
+  /* DISCLAIMER */
+  .disclaimer {
+    background: #0e200e;
+    border: 1px solid #1e3a1e;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 28px;
+    line-height: 1.7;
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 11px;
+    color: #3a6a3a;
+    border-top: 1px solid var(--border);
+    margin-top: 16px;
+  }
+
+  /* KONDUSIF BADGE */
+  .kondusif-yes { color: var(--green); font-weight: 600; }
+  .kondusif-no  { color: var(--red);   font-weight: 600; }
+  .kondusif-med { color: var(--yellow);font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <h1>📊 Saham Scalping Harian</h1>
+    <div class="subtitle">Bursa Efek Indonesia (IDX/BEI) · Harga &lt; Rp500 · <span id="gen-time"></span></div>
+  </div>
+  <div class="header-right">
+    <div class="stat-chip">
+      <div class="label">IHSG</div>
+      <div class="value up" id="ihsg-val">6.008</div>
+    </div>
+    <div class="stat-chip">
+      <div class="label">USD/IDR</div>
+      <div class="value neutral" id="usdidr-val">17.818</div>
+    </div>
+    <div class="stat-chip">
+      <div class="label">Kondisi Pasar</div>
+      <div class="value neutral" id="kondisi-val">SIDEWAYS</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="container">
+
+  <!-- ALERT -->
+  <div class="alert info">
+    ℹ️ <span>Pekan pendek: BEI libur <b>Selasa 16 Juni</b> (Tahun Baru Islam 1448 H). Hanya 4 hari trading pekan ini. Waspadai volatilitas tinggi menjelang keputusan <b>FOMC & BI-Rate pada 18 Juni</b>.</span>
+  </div>
+
+  <!-- MARKET CARDS -->
+  <div class="cards-row">
+    <div class="card">
+      <h3>IHSG Pekan Ini</h3>
+      <div class="big" style="color:var(--green)">+7.38%</div>
+      <div class="desc">Naik pekan lalu dari titik terendah 6 tahun</div>
+    </div>
+    <div class="card">
+      <h3>Proyeksi IHSG</h3>
+      <div class="big" style="color:var(--yellow)">5.800–6.200</div>
+      <div class="desc">Sideways · Ajaib Sekuritas &amp; Panin Sekuritas</div>
+    </div>
+    <div class="card">
+      <h3>Dana Asing (12/6)</h3>
+      <div class="big" style="color:var(--green)">+Rp287M</div>
+      <div class="desc">Net inflow pertama sejak 20 Mei 2026</div>
+    </div>
+    <div class="card">
+      <h3>Rupiah</h3>
+      <div class="big" style="color:var(--green)">Menguat</div>
+      <div class="desc">USD/IDR 17.818 — sentimen positif jangka pendek</div>
+    </div>
+  </div>
+
+  <!-- TABEL SAHAM -->
+  <div class="section">
+    <div class="section-title">⚡ Top Emiten Scalping — Harga &lt; Rp500</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Harga Est.</th>
+            <th>RSI</th>
+            <th>Volume vs Avg</th>
+            <th>Support</th>
+            <th>Resistance</th>
+            <th>Signal</th>
+            <th>Catatan</th>
+          </tr>
+        </thead>
+        <tbody id="tabel-saham">
+          <!-- BARIS DIISI OLEH CLAUDE SETIAP RUN -->
+          <tr>
+            <td class="ticker">BRMS</td>
+            <td class="price">~Rp482</td>
+            <td><span class="rsi-badge rsi-os">~38–45</span></td>
+            <td><span class="vol-badge vol-high">Meningkat</span></td>
+            <td>Rp450</td>
+            <td>Rp535–610</td>
+            <td><span class="signal watch">👁 WATCH</span></td>
+            <td class="note">Rebound potensial jika hold >Rp450; laba Q1 +21.3% YoY; turun dari ATH Rp1.385</td>
+          </tr>
+          <tr>
+            <td class="ticker">BABY</td>
+            <td class="price">~Rp140</td>
+            <td><span class="rsi-badge rsi-ok">~45–55</span></td>
+            <td><span class="vol-badge vol-high">Spike +34.6%</span></td>
+            <td>Rp120</td>
+            <td>Rp160–175</td>
+            <td><span class="signal watch">👁 WATCH VOL</span></td>
+            <td class="note">Volume spike besar; spekulatif, konfirmasi lanjutan diperlukan</td>
+          </tr>
+          <tr>
+            <td class="ticker">HMSP</td>
+            <td class="price">~Rp500–620</td>
+            <td><span class="rsi-badge rsi-ok">~40–50</span></td>
+            <td><span class="vol-badge vol-med">Normal–Naik</span></td>
+            <td>Rp480</td>
+            <td>Rp650–670</td>
+            <td><span class="signal buy">🟢 BUY WATCH</span></td>
+            <td class="note">Rekomendasi MNC Sekuritas hari ini, target Rp650–670</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MARKET & STRATEGY -->
+  <div class="section">
+    <div class="section-title">🧭 Kondisi Pasar &amp; Strategi</div>
+    <div class="two-col">
+      <div class="info-card">
+        <h4>🌏 Kondisi Pasar Hari Ini</h4>
+        <ul id="kondisi-list">
+          <li><span class="dot">▸</span><span>IHSG proyeksi <b>sideways 5.800–6.200</b>; sudah di atas psikologis 6.000</span></li>
+          <li><span class="dot">▸</span><span><b>Rupiah menguat</b> ke Rp17.818/USD — positif untuk sentimen</span></li>
+          <li><span class="dot">▸</span><span>Net inflow asing Rp287M (12/6), pertama kali sejak 20 Mei</span></li>
+          <li><span class="dot">▸</span><span>Menunggu <b>FOMC + BI-Rate (18/6)</b> — ketidakpastian tinggi</span></li>
+          <li><span class="dot">▸</span><span>Sektor aktif: <b>Perbankan, Telekomunikasi, Tambang emas</b></span></li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h4>⚡ Strategi Scalping Hari Ini</h4>
+        <ul id="strategi-list">
+          <li><span class="dot">▸</span><span>Pasar <span class="kondusif-med">kurang kondusif</span> untuk scalping agresif — hindari overtrading</span></li>
+          <li><span class="dot">▸</span><span><b>Jam terbaik:</b> 09:00–10:00 WIB (opening) &amp; 14:30–15:00 WIB (closing)</span></li>
+          <li><span class="dot">▸</span><span>Prioritaskan saham dengan <b>volume spike nyata</b> hari ini sebagai konfirmasi</span></li>
+          <li><span class="dot">▸</span><span>Target profit realistis <b>2–4% per trade</b>, stop-loss ketat di bawah support</span></li>
+          <li><span class="dot">▸</span><span>Pekan pendek = likuiditas bisa tipis; jangan paksa entry jika sinyal lemah</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- DISCLAIMER -->
+  <div class="disclaimer">
+    ⚠️ <b>Disclaimer:</b> Laporan ini adalah rangkuman data publik yang bersifat informatif dan <b>bukan rekomendasi investasi</b>. Harga yang tercantum adalah estimasi berdasarkan data terdekat yang tersedia dan belum tentu mencerminkan kondisi pasar saat ini. Selalu lakukan verifikasi di platform trading Anda sebelum mengambil keputusan. Gunakan stop-loss dan kelola risiko secara mandiri. <b>Keputusan trading sepenuhnya tanggung jawab trader.</b>
+  </div>
+
+</div><!-- /container -->
+
+<!-- FOOTER -->
+<div class="footer">
+  Rangkuman Saham Scalping Harian · IDX/BEI · Data dari sumber publik
+</div>
+
+<script>
+  // Tampilkan waktu generate
+  document.getElementById('gen-time').textContent =
+    new Date().toLocaleString('id-ID', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+</script>
+
+</body>
+</html>
